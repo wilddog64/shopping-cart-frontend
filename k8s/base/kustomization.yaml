@@ -15,4 +15,4 @@ images:
   - name: shopping-cart/frontend
     newName: ghcr.io/wilddog64/shopping-cart-frontend
     # CI rewrites this to sha-${{ github.sha }} on every push to main.
-    newTag: sha-e2c4ff47ac51cdb69292929d6ea80c6ca20cf731
+    newTag: sha-be6f52ea0a2f2bad6e98941b168c7c1a8ac7d9d3
