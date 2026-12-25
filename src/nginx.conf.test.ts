@@ -39,3 +39,24 @@ describe('product image nginx cache policy', () => {
     )
   })
 })
+
+describe('product catalog proxy', () => {
+  const nginxConfig = readFileSync(process.env.NGINX_CONF_PATH ?? defaultNginxConfigPath, 'utf8')
+  const locations = [...nginxConfig.matchAll(/^ {4}location ([^{]+) \{\n([\s\S]*?)^ {4}\}/gm)]
+
+  test('forwards only reads to the product catalog', () => {
+    const toCatalog = locations.filter(([, , body]) => body.includes('http://product-catalog.'))
+
+    expect(toCatalog.map(([, path]) => path)).toEqual(['/api/products'])
+    expect(toCatalog[0][2]).toMatch(/^\s*limit_except GET \{\s*deny all;\s*\}/)
+  })
+
+  test('leaves the cart and order paths open for writes', () => {
+    for (const path of ['/api/orders', '/api/cart']) {
+      const location = locations.find(([, name]) => name === path)
+
+      expect(location?.[2]).toContain('proxy_pass')
+      expect(location?.[2]).not.toContain('limit_except')
+    }
+  })
+})
